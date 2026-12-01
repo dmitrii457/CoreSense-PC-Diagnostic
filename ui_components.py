@@ -5,14 +5,14 @@ import tkinter as tk
 import customtkinter as ctk
 from ui_motion import color_value, mix_color
 
-BG = ("#F0F6F7", "#0C151E")
-SURFACE = ("#FFFFFF", "#14222D")
-SOFT = ("#E2F0EE", "#213640")
-BORDER = ("#CFDFE2", "#2C424D")
-TEXT = ("#19313C", "#EAF5F6")
-MUTED = ("#516975", "#A0B9C3")
-ACCENT = ("#08665E", "#82DDCC")
-PRIMARY = "#177669"
+BG = ("#F7F5FA", "#0C0C0E")
+SURFACE = ("#FFFFFF", "#18181C")
+SOFT = ("#EEEAF5", "#26252D")
+BORDER = ("#DCD6E7", "#34323B")
+TEXT = ("#24212B", "#F3F1F7")
+MUTED = ("#60596C", "#B0ACBC")
+ACCENT = ("#5A398B", "#D1B5FF")
+PRIMARY = "#7046AF"
 
 
 class MotionButton(ctk.CTkButton):
@@ -21,7 +21,7 @@ class MotionButton(ctk.CTkButton):
         kwargs.setdefault("height", 38)
         kwargs.setdefault("corner_radius", 18)
         kwargs.setdefault("font", ("Segoe UI", 13))
-        kwargs.setdefault("hover_color", "#10665A")
+        kwargs.setdefault("hover_color", "#61379F")
         super().__init__(master, **kwargs)
         self._motion_ready = True
         self._visual_bg = color_value(self, self._fg_color)
@@ -99,7 +99,7 @@ class SurfaceFrame(ctk.CTkFrame):
             engine.animate(self, "card-border", lambda p: self.configure(border_color=mix_color(start, end, p)), 190)
 
     def _hover_card(self, event=None):
-        self._border_to(("#8EBCB4", "#527D83"))
+        self._border_to(("#B6A0D1", "#79608D"))
 
     def _leave_card(self, event=None):
         self._border_to(self._rest_border)
@@ -127,12 +127,12 @@ class CoreOrbit(tk.Canvas):
         size = self.size
         center = size/2
         light = ctk.get_appearance_mode() == "Light"
-        for radius, color in [(76, "#BCD9D7" if light else "#2E4756"), (58, "#A9CFCA" if light else "#416372"), (39, "#84B8AE" if light else "#548590")]:
+        for radius, color in [(76, "#D7C9E7" if light else "#362D43"), (58, "#C5ACDF" if light else "#4B3B5B"), (39, "#B197CF" if light else "#635075")]:
             self.create_oval(center-radius, center-radius, center+radius, center+radius, outline=color, width=1)
-        self.create_oval(center-24, center-24, center+24, center+24, fill="#177669", outline="#91D6CA", width=2)
+        self.create_oval(center-24, center-24, center+24, center+24, fill="#7046AF", outline="#D1B5FF", width=2)
         self.create_text(center, center, text="C", fill="#FFFFFF", font=("Segoe UI", 23, "bold"))
         self.dots = [self.create_oval(0, 0, 0, 0, fill=color, outline="")
-                     for color in ("#72C5B6", "#9BBCE8")]
+                     for color in ("#C4A2F2", "#B3A6F4")]
         self._move_dots()
 
     def _move_dots(self):

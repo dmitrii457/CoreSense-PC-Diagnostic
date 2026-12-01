@@ -54,8 +54,8 @@ class ModernUI:
 
     def home_page(self):
         self.clear_page()
-        hero = SurfaceFrame(self.content, fg_color=("#DCEFEB", "#182F38"), corner_radius=28,
-                            border_color=("#BFDCD7", "#36535D"))
+        hero = SurfaceFrame(self.content, fg_color=("#EEE7F8", "#211B2B"), corner_radius=28,
+                            border_color=("#D9CBEB", "#453653"))
         hero.pack(fill="x", padx=32, pady=(30, 24))
         orbit_host = SurfaceFrame(hero, fg_color="transparent")
         orbit_host.pack(side="right", padx=(10, 28), pady=28)
@@ -71,8 +71,8 @@ class ModernUI:
         actions.pack(anchor="w", pady=(20, 0))
         MotionButton(actions, text="Начать диагностику  →", width=190, height=42, fg_color=PRIMARY,
                       command=lambda: self.navigate("ИИ-помощник", self.ai_page)).pack(side="left")
-        MotionButton(actions, text="Схема ПК", width=105, height=42, fg_color=("#CFE7E2", "#25434C"),
-                      text_color=ACCENT, hover_color=("#C4E1DB", "#30545F"),
+        MotionButton(actions, text="Схема ПК", width=105, height=42, fg_color=("#E4D9F1", "#30263F"),
+                      text_color=ACCENT, hover_color=("#DDD0EE", "#3C2F4E"),
                       command=lambda: self.navigate("Схема ПК", self.component_page)).pack(side="left", padx=10)
         title_row = SurfaceFrame(self.content, fg_color="transparent")
         title_row.pack(fill="x", padx=34, pady=(0, 10))
@@ -105,7 +105,7 @@ class ModernUI:
             ("Режим защиты", "Режим защиты", self.defense_page),
         ):
             MotionButton(quick, text=label, width=165, fg_color=SOFT, text_color=TEXT,
-                         hover_color=("#CFE7E2", "#2C4852"),
+                         hover_color=("#E4D9F1", "#362D43"),
                          command=lambda name=page, cb=callback: self.navigate(name, cb)).pack(side="left", padx=(0, 10))
 
     def result_card(self, parent, title):

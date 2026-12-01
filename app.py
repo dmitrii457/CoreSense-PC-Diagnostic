@@ -16,9 +16,9 @@ ctk.set_default_color_theme(str(Path(__file__).resolve().parent / "assets/corese
 
 BASE_DIR = Path(__file__).resolve().parent
 
-PURPLE = "#177669"
-BACKGROUND = ('#F0F6F7', '#0C151E')
-PANEL = ('#FFFFFF', '#14222D')
+PURPLE = "#7046AF"
+BACKGROUND = ('#F7F5FA', '#0C0C0E')
+PANEL = ('#FFFFFF', '#18181C')
 
 KNOWLEDGE_BASE = {
     "Компьютер не включается": {
@@ -64,7 +64,7 @@ class CoreSense(DefenseUI, FeatureUI, ModernUI, ctk.CTk, ExtraPages):
             self,
             width=240,
             corner_radius=0,
-            fg_color=('#E3EEF0', '#101C26')
+            fg_color=('#EEEBF3', '#111114')
         )
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
@@ -81,13 +81,13 @@ class CoreSense(DefenseUI, FeatureUI, ModernUI, ctk.CTk, ExtraPages):
         brand = SurfaceFrame(self.sidebar, fg_color="transparent")
         brand.pack(fill="x", padx=22, pady=(28, 24))
         ctk.CTkLabel(brand, text="C", width=38, height=38, corner_radius=16,
-                     fg_color="#177669", text_color="white", font=("Segoe UI", 23, "bold")).pack(side="left")
+                     fg_color="#7046AF", text_color="white", font=("Segoe UI", 23, "bold")).pack(side="left")
         wordmark = SurfaceFrame(brand, fg_color="transparent")
         wordmark.pack(side="left", padx=(10, 0))
         ctk.CTkLabel(wordmark, text="CoreSense", font=("Segoe UI", 23, "bold"),
-                     text_color=("#19313C", "#EAF5F6")).pack(anchor="w")
+                     text_color=("#24212B", "#F3F1F7")).pack(anchor="w")
         ctk.CTkLabel(wordmark, text="Чувствовать систему", font=("Segoe UI", 10),
-                     text_color=("#516975", "#A0B9C3")).pack(anchor="w")
+                     text_color=("#60596C", "#B0ACBC")).pack(anchor="w")
 
         pages = [
     ("Главная", self.home_page),
@@ -116,14 +116,14 @@ class CoreSense(DefenseUI, FeatureUI, ModernUI, ctk.CTk, ExtraPages):
         for name, command in pages:
             if name in sections:
                 ctk.CTkLabel(navigation, text=sections[name], font=("Segoe UI", 9, "bold"),
-                             text_color=("#516975", "#92ACB6"), anchor="w").pack(fill="x", padx=16, pady=(10, 5))
+                             text_color=("#60596C", "#A5A0B1"), anchor="w").pack(fill="x", padx=16, pady=(10, 5))
             button = MotionButton(
                 navigation,
                 text=f"{icons[name]}    {name}",
                 command=lambda n=name, cb=command: self.navigate(n, cb),
                 height=36,
                 fg_color="transparent",
-                hover_color=('#CFE7E2', '#2C4852'),
+                hover_color=('#E4D9F1', '#362D43'),
                 anchor="w",
                 font=("Segoe UI", 13),
                 corner_radius=16
@@ -154,7 +154,7 @@ class CoreSense(DefenseUI, FeatureUI, ModernUI, ctk.CTk, ExtraPages):
             values=list(KNOWLEDGE_BASE.keys()),
             width=430,
             height=45,
-            fg_color=('#177669', '#24565A'),
+            fg_color=('#7046AF', '#4B3664'),
             button_color=PURPLE
         )
         self.problem.pack(anchor="w", padx=35, pady=15)

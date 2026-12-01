@@ -14,11 +14,11 @@ from modules.ai_assistant import DIAGNOSES
 from modules.frames import FrameSystem
 from modules.semantic_network import SemanticNetwork
 
-SURFACE = ("#FFFFFF", "#14222D")
-TEXT = ("#19313C", "#EAF5F6")
-MUTED = ("#516975", "#A0B9C3")
-PRIMARY = "#177669"
-SOFT = ("#E2F0EE", "#213640")
+SURFACE = ("#FFFFFF", "#18181C")
+TEXT = ("#24212B", "#F3F1F7")
+MUTED = ("#60596C", "#B0ACBC")
+PRIMARY = "#7046AF"
+SOFT = ("#EEEAF5", "#26252D")
 
 
 class FeatureUI:
@@ -41,10 +41,10 @@ class FeatureUI:
         for label, prompt in [("Нет питания", "Компьютер не включается"), ("Нет изображения", "Нет изображения на мониторе"),
                               ("Нет интернета", "Нет интернета"), ("Перегрев", "Компьютер перегревается")]:
             MotionButton(examples, text=label, width=135, height=28, fg_color=SOFT,
-                          text_color=TEXT, hover_color=("#CFE7E2", "#2C4852"),
+                          text_color=TEXT, hover_color=("#E4D9F1", "#362D43"),
                           command=lambda text=prompt: self._set_prompt(text)).pack(side="left", padx=(0, 7))
         self.ai_input = ctk.CTkTextbox(self.content, height=70, fg_color=SURFACE, text_color=TEXT,
-                                       border_width=1, border_color=("#CFDFE2", "#2C424D"),
+                                       border_width=1, border_color=("#DCD6E7", "#34323B"),
                                        corner_radius=16, font=("Segoe UI", 14), wrap="word")
         self.ai_input.pack(fill="x", padx=32, pady=6)
         self.scenario_examples = ctk.CTkOptionMenu(
@@ -367,7 +367,7 @@ class FeatureUI:
         body.grid_rowconfigure(0, weight=1)
         visual = SurfaceFrame(body, fg_color=SURFACE, corner_radius=18)
         visual.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
-        self.component_canvas = tk.Canvas(visual, highlightthickness=0, height=350, background="#14222D")
+        self.component_canvas = tk.Canvas(visual, highlightthickness=0, height=350, background="#18181C")
         self.component_canvas.pack(fill="both", expand=True, padx=12, pady=12)
         self.component_selector = ctk.CTkOptionMenu(visual, values=["Процессор", "Оперативная память", "Видеокарта", "Жёсткий диск", "Блок питания", "Монитор"], command=self.select_component)
         self.component_selector.pack(fill="x", padx=12, pady=(0, 12))
@@ -390,7 +390,7 @@ class FeatureUI:
         canvas = self.component_canvas
         canvas.delete("all")
         light = ctk.get_appearance_mode() == "Light"
-        canvas.configure(background="#FFFFFF" if light else "#14222D")
+        canvas.configure(background="#FFFFFF" if light else "#18181C")
         width, height = max(320, canvas.winfo_width()), max(280, canvas.winfo_height())
         self._component_rectangles = {}
         for name, (x1, y1, x2, y2) in self._component_nodes.items():
@@ -404,13 +404,13 @@ class FeatureUI:
                                      right - radius, bottom, left + radius, bottom, left, bottom,
                                      left, bottom - radius, left, top + radius, left, top,
                                      smooth=True, splinesteps=16,
-                                     fill="#177669" if selected else ("#E2F0EE" if light else "#20333F"),
-                                     outline="#7DCDBF" if selected else ("#B8D1D4" if light else "#38525F"), width=2 if selected else 1, tags=(tag,))
+                                     fill="#7046AF" if selected else ("#EEEAF5" if light else "#232129"),
+                                     outline="#C8A8F4" if selected else ("#CFC3DE" if light else "#3C3548"), width=2 if selected else 1, tags=(tag,))
             canvas.create_text((x1+x2)/2*width, (y1+y2)/2*height, text=name,
-                                width=(x2-x1)*width-10, fill="white" if selected else ("#19313C" if light else "#EAF5F6"),
+                                width=(x2-x1)*width-10, fill="white" if selected else ("#24212B" if light else "#F3F1F7"),
                                 font=("Segoe UI", 12), tags=(tag,))
             canvas.tag_bind(tag, "<Button-1>", lambda event=None, component=name: self.select_component(component))
-        canvas.create_text(width/2, height*0.365, text="Компоненты компьютера", fill="#567A86", font=("Segoe UI", 10))
+        canvas.create_text(width/2, height*0.365, text="Компоненты компьютера", fill="#877A9A", font=("Segoe UI", 10))
 
     def _hover_component(self, event=None):
         items = self.component_canvas.find_withtag("current")
@@ -429,8 +429,8 @@ class FeatureUI:
         self.animate_text(self.component_details, text, 350)
         self._draw_components()
         if previous and previous != name:
-            background = "#E2F0EE" if ctk.get_appearance_mode() == "Light" else "#20333F"
+            background = "#EEEAF5" if ctk.get_appearance_mode() == "Light" else "#232129"
             def select_color(progress):
-                for component, start, end in [(previous, "#177669", background), (name, background, "#177669")]:
+                for component, start, end in [(previous, "#7046AF", background), (name, background, "#7046AF")]:
                     self.component_canvas.itemconfigure(self._component_rectangles[component], fill=mix_color(start, end, progress))
             self.motion.animate(self.component_canvas, "component-select", select_color, 240)
