@@ -14,11 +14,11 @@ from modules.ai_assistant import DIAGNOSES
 from modules.frames import FrameSystem
 from modules.semantic_network import SemanticNetwork
 
-SURFACE = ("#FFFFFF", "#131927")
-TEXT = ("#1D2740", "#F0F3FC")
-MUTED = ("#53627B", "#99A6C1")
-PRIMARY = "#8057E6"
-SOFT = ("#EBE5FB", "#27213E")
+SURFACE = ("#FFFFFF", "#14222D")
+TEXT = ("#19313C", "#EAF5F6")
+MUTED = ("#516975", "#A0B9C3")
+PRIMARY = "#177669"
+SOFT = ("#E2F0EE", "#213640")
 
 
 class FeatureUI:
@@ -41,11 +41,11 @@ class FeatureUI:
         for label, prompt in [("Нет питания", "Компьютер не включается"), ("Нет изображения", "Нет изображения на мониторе"),
                               ("Нет интернета", "Нет интернета"), ("Перегрев", "Компьютер перегревается")]:
             MotionButton(examples, text=label, width=135, height=28, fg_color=SOFT,
-                          text_color=TEXT, hover_color=("#DBD1F4", "#35304E"),
+                          text_color=TEXT, hover_color=("#CFE7E2", "#2C4852"),
                           command=lambda text=prompt: self._set_prompt(text)).pack(side="left", padx=(0, 7))
         self.ai_input = ctk.CTkTextbox(self.content, height=70, fg_color=SURFACE, text_color=TEXT,
-                                       border_width=1, border_color=("#E1E5F0", "#283147"),
-                                       corner_radius=12, font=("Segoe UI", 14), wrap="word")
+                                       border_width=1, border_color=("#CFDFE2", "#2C424D"),
+                                       corner_radius=16, font=("Segoe UI", 14), wrap="word")
         self.ai_input.pack(fill="x", padx=32, pady=6)
         self.scenario_examples = ctk.CTkOptionMenu(
             examples, width=140, values=["Синий экран", "Ошибка диска", "Не работает USB",
@@ -88,9 +88,9 @@ class FeatureUI:
         result_card = self.result_card(body, "Результат диагностики")
         result_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
         self.ai_result = ctk.CTkTextbox(result_card, fg_color=SURFACE, text_color=TEXT,
-                                        font=("Segoe UI", 13), wrap="word", corner_radius=14)
+                                        font=("Segoe UI", 13), wrap="word", corner_radius=18)
         self.ai_result.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.dialog_panel = ctk.CTkScrollableFrame(body, fg_color=SURFACE, corner_radius=14)
+        self.dialog_panel = ctk.CTkScrollableFrame(body, fg_color=SURFACE, corner_radius=18)
         self.dialog_panel.grid(row=0, column=1, sticky="nsew")
         self._render_session()
 
@@ -293,7 +293,7 @@ class FeatureUI:
         self.history_query.pack(side="left")
         self.history_query.bind("<Return>", lambda event: self._refresh_history())
         MotionButton(search, text="Найти", width=100, command=self._refresh_history).pack(side="left", padx=8)
-        self.history_list = ctk.CTkScrollableFrame(self.content, fg_color=SURFACE, corner_radius=14)
+        self.history_list = ctk.CTkScrollableFrame(self.content, fg_color=SURFACE, corner_radius=18)
         self.history_list.pack(fill="both", expand=True, padx=32, pady=(0, 24))
         self._refresh_history()
 
@@ -304,7 +304,7 @@ class FeatureUI:
         if not records:
             ctk.CTkLabel(self.history_list, text="Диагностик пока нет или по запросу ничего не найдено.", text_color=MUTED).pack(pady=30)
         for session_id, updated, question in records:
-            row = SurfaceFrame(self.history_list, fg_color=SOFT, corner_radius=12)
+            row = SurfaceFrame(self.history_list, fg_color=SOFT, corner_radius=16)
             row.pack(fill="x", padx=8, pady=6)
             stamp = datetime.fromisoformat(updated).astimezone().strftime("%d.%m.%Y %H:%M")
             ctk.CTkLabel(row, text=stamp, text_color=MUTED, font=("Segoe UI", 11)).pack(anchor="w", padx=16, pady=(10, 2))
@@ -326,7 +326,7 @@ class FeatureUI:
         self.clear_page()
         self._active_page = "settings"
         self.heading("Настройки", "Оформление и анимации сохраняются между запусками.")
-        card = SurfaceFrame(self.content, fg_color=SURFACE, corner_radius=16)
+        card = SurfaceFrame(self.content, fg_color=SURFACE, corner_radius=20)
         card.pack(fill="x", padx=32, pady=8)
         ctk.CTkLabel(card, text="Тема приложения", text_color=TEXT, font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=24, pady=(22, 12))
         themes = {"Тёмная": "dark", "Светлая": "light", "Как в системе": "system"}
@@ -365,9 +365,9 @@ class FeatureUI:
         body.grid_columnconfigure(0, weight=3)
         body.grid_columnconfigure(1, weight=2)
         body.grid_rowconfigure(0, weight=1)
-        visual = SurfaceFrame(body, fg_color=SURFACE, corner_radius=14)
+        visual = SurfaceFrame(body, fg_color=SURFACE, corner_radius=18)
         visual.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
-        self.component_canvas = tk.Canvas(visual, highlightthickness=0, height=350, background="#131927")
+        self.component_canvas = tk.Canvas(visual, highlightthickness=0, height=350, background="#14222D")
         self.component_canvas.pack(fill="both", expand=True, padx=12, pady=12)
         self.component_selector = ctk.CTkOptionMenu(visual, values=["Процессор", "Оперативная память", "Видеокарта", "Жёсткий диск", "Блок питания", "Монитор"], command=self.select_component)
         self.component_selector.pack(fill="x", padx=12, pady=(0, 12))
@@ -381,32 +381,38 @@ class FeatureUI:
             "Видеокарта": (0.10, 0.43, 0.53, 0.60), "Жёсткий диск": (0.63, 0.43, 0.92, 0.60),
             "Блок питания": (0.10, 0.73, 0.53, 0.91), "Монитор": (0.63, 0.73, 0.92, 0.91),
         }
-        self.component_canvas.bind("<Configure>", lambda event: self._draw_components())
+        self.component_canvas.bind("<Configure>", lambda event=None: self._draw_components())
         self.component_canvas.bind("<Motion>", self._hover_component)
-        self.component_canvas.bind("<Leave>", lambda event: self.component_canvas.configure(cursor=""))
+        self.component_canvas.bind("<Leave>", lambda event=None: self.component_canvas.configure(cursor=""))
         self.select_component("Процессор")
 
     def _draw_components(self):
         canvas = self.component_canvas
         canvas.delete("all")
         light = ctk.get_appearance_mode() == "Light"
-        canvas.configure(background="#FFFFFF" if light else "#131927")
+        canvas.configure(background="#FFFFFF" if light else "#14222D")
         width, height = max(320, canvas.winfo_width()), max(280, canvas.winfo_height())
-        canvas.create_rectangle(4, 4, width - 4, height - 4, outline="#8B79B5", width=2)
         self._component_rectangles = {}
         for name, (x1, y1, x2, y2) in self._component_nodes.items():
             selected = name == self._selected_component
             tag = "node:" + name
-            self._component_rectangles[name] = canvas.create_rectangle(x1*width, y1*height, x2*width, y2*height,
-                                     fill="#8057E6" if selected else ("#F0EDFA" if light else "#20283D"),
-                                     outline="#BCA5FF" if selected else ("#C9CDE0" if light else "#39455D"), width=2 if selected else 1, tags=(tag,))
+            left, top, right, bottom = x1 * width, y1 * height, x2 * width, y2 * height
+            radius = min(20, (right - left) / 4, (bottom - top) / 4)
+            self._component_rectangles[name] = canvas.create_polygon(
+                                     left + radius, top, right - radius, top, right, top,
+                                     right, top + radius, right, bottom - radius, right, bottom,
+                                     right - radius, bottom, left + radius, bottom, left, bottom,
+                                     left, bottom - radius, left, top + radius, left, top,
+                                     smooth=True, splinesteps=16,
+                                     fill="#177669" if selected else ("#E2F0EE" if light else "#20333F"),
+                                     outline="#7DCDBF" if selected else ("#B8D1D4" if light else "#38525F"), width=2 if selected else 1, tags=(tag,))
             canvas.create_text((x1+x2)/2*width, (y1+y2)/2*height, text=name,
-                                width=(x2-x1)*width-10, fill="white" if selected else ("#1D2740" if light else "#E5ECF8"),
+                                width=(x2-x1)*width-10, fill="white" if selected else ("#19313C" if light else "#EAF5F6"),
                                 font=("Segoe UI", 12), tags=(tag,))
-            canvas.tag_bind(tag, "<Button-1>", lambda event, component=name: self.select_component(component))
-        canvas.create_text(width/2, height*0.365, text="Компоненты компьютера", fill="#7787A4", font=("Segoe UI", 10))
+            canvas.tag_bind(tag, "<Button-1>", lambda event=None, component=name: self.select_component(component))
+        canvas.create_text(width/2, height*0.365, text="Компоненты компьютера", fill="#567A86", font=("Segoe UI", 10))
 
-    def _hover_component(self, event):
+    def _hover_component(self, event=None):
         items = self.component_canvas.find_withtag("current")
         self.component_canvas.configure(cursor="hand2" if items and any(tag.startswith("node:") for tag in self.component_canvas.gettags(items[0])) else "")
 
@@ -423,8 +429,8 @@ class FeatureUI:
         self.animate_text(self.component_details, text, 350)
         self._draw_components()
         if previous and previous != name:
-            background = "#F0EDFA" if ctk.get_appearance_mode() == "Light" else "#20283D"
+            background = "#E2F0EE" if ctk.get_appearance_mode() == "Light" else "#20333F"
             def select_color(progress):
-                for component, start, end in [(previous, "#8057E6", background), (name, background, "#8057E6")]:
+                for component, start, end in [(previous, "#177669", background), (name, background, "#177669")]:
                     self.component_canvas.itemconfigure(self._component_rectangles[component], fill=mix_color(start, end, progress))
             self.motion.animate(self.component_canvas, "component-select", select_color, 240)

@@ -5,23 +5,23 @@ import tkinter as tk
 import customtkinter as ctk
 from ui_motion import color_value, mix_color
 
-BG = ("#F5F6FB", "#0B0E17")
-SURFACE = ("#FFFFFF", "#131927")
-SOFT = ("#F0EDFA", "#20243B")
-BORDER = ("#E1E5F0", "#283147")
-TEXT = ("#1D2740", "#F0F3FC")
-MUTED = ("#65708A", "#99A6C1")
-ACCENT = ("#7048CF", "#B29AFF")
-PRIMARY = "#8057E6"
+BG = ("#F0F6F7", "#0C151E")
+SURFACE = ("#FFFFFF", "#14222D")
+SOFT = ("#E2F0EE", "#213640")
+BORDER = ("#CFDFE2", "#2C424D")
+TEXT = ("#19313C", "#EAF5F6")
+MUTED = ("#516975", "#A0B9C3")
+ACCENT = ("#08665E", "#82DDCC")
+PRIMARY = "#177669"
 
 
 class MotionButton(ctk.CTkButton):
     def __init__(self, master, **kwargs):
         self._motion_ready = False
         kwargs.setdefault("height", 38)
-        kwargs.setdefault("corner_radius", 11)
+        kwargs.setdefault("corner_radius", 18)
         kwargs.setdefault("font", ("Segoe UI", 13))
-        kwargs.setdefault("hover_color", "#9370EF")
+        kwargs.setdefault("hover_color", "#10665A")
         super().__init__(master, **kwargs)
         self._motion_ready = True
         self._visual_bg = color_value(self, self._fg_color)
@@ -82,7 +82,7 @@ class SurfaceFrame(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
         solid = kwargs.get("fg_color") != "transparent" and kwargs.get("corner_radius", 18) != 0
         if solid:
-            kwargs.setdefault("corner_radius", 18)
+            kwargs.setdefault("corner_radius", 22)
             kwargs.setdefault("border_width", 1)
             kwargs.setdefault("border_color", BORDER)
             kwargs.setdefault("fg_color", SURFACE)
@@ -99,7 +99,7 @@ class SurfaceFrame(ctk.CTkFrame):
             engine.animate(self, "card-border", lambda p: self.configure(border_color=mix_color(start, end, p)), 190)
 
     def _hover_card(self, event=None):
-        self._border_to(("#BBA7E7", "#66518F"))
+        self._border_to(("#8EBCB4", "#527D83"))
 
     def _leave_card(self, event=None):
         self._border_to(self._rest_border)
@@ -127,12 +127,12 @@ class CoreOrbit(tk.Canvas):
         size = self.size
         center = size/2
         light = ctk.get_appearance_mode() == "Light"
-        for radius, color in [(76, "#D6CBF3" if light else "#32284B"), (58, "#C9B8F3" if light else "#493465"), (39, "#B59AEF" if light else "#68479C")]:
+        for radius, color in [(76, "#BCD9D7" if light else "#2E4756"), (58, "#A9CFCA" if light else "#416372"), (39, "#84B8AE" if light else "#548590")]:
             self.create_oval(center-radius, center-radius, center+radius, center+radius, outline=color, width=1)
-        self.create_rectangle(center-22, center-22, center+22, center+22, fill="#8057E6", outline="#CBB7FF", width=2)
+        self.create_oval(center-24, center-24, center+24, center+24, fill="#177669", outline="#91D6CA", width=2)
         self.create_text(center, center, text="C", fill="#FFFFFF", font=("Segoe UI", 23, "bold"))
         self.dots = [self.create_oval(0, 0, 0, 0, fill=color, outline="")
-                     for color in ("#A58AFF", "#77D9BD")]
+                     for color in ("#72C5B6", "#9BBCE8")]
         self._move_dots()
 
     def _move_dots(self):

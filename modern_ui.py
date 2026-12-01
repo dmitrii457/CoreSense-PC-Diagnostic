@@ -54,8 +54,8 @@ class ModernUI:
 
     def home_page(self):
         self.clear_page()
-        hero = SurfaceFrame(self.content, fg_color=("#EEE9FA", "#211A35"), corner_radius=24,
-                            border_color=("#D9CDF4", "#45365E"))
+        hero = SurfaceFrame(self.content, fg_color=("#DCEFEB", "#182F38"), corner_radius=28,
+                            border_color=("#BFDCD7", "#36535D"))
         hero.pack(fill="x", padx=32, pady=(30, 24))
         orbit_host = SurfaceFrame(hero, fg_color="transparent")
         orbit_host.pack(side="right", padx=(10, 28), pady=28)
@@ -71,8 +71,8 @@ class ModernUI:
         actions.pack(anchor="w", pady=(20, 0))
         MotionButton(actions, text="Начать диагностику  →", width=190, height=42, fg_color=PRIMARY,
                       command=lambda: self.navigate("ИИ-помощник", self.ai_page)).pack(side="left")
-        MotionButton(actions, text="Схема ПК", width=105, height=42, fg_color=("#E5DCF7", "#2C2546"),
-                      text_color=ACCENT, hover_color=("#D6C9EE", "#42365D"),
+        MotionButton(actions, text="Схема ПК", width=105, height=42, fg_color=("#CFE7E2", "#25434C"),
+                      text_color=ACCENT, hover_color=("#C4E1DB", "#30545F"),
                       command=lambda: self.navigate("Схема ПК", self.component_page)).pack(side="left", padx=10)
         title_row = SurfaceFrame(self.content, fg_color="transparent")
         title_row.pack(fill="x", padx=34, pady=(0, 10))
@@ -88,7 +88,7 @@ class ModernUI:
              "Модели обучения", "Random Forest и нейронная сеть", self.ml_page, "Машинное обучение"),
         ]
         for index, (number, title, description, callback, name) in enumerate(cards):
-            card = SurfaceFrame(row, fg_color=SURFACE, corner_radius=18)
+            card = SurfaceFrame(row, fg_color=SURFACE, corner_radius=22)
             card.grid(row=0, column=index, sticky="nsew", padx=(0 if index == 0 else 6, 0 if index == 2 else 6))
             value = ctk.CTkLabel(card, text=str(number), text_color=ACCENT, font=("Segoe UI", 28, "bold"))
             value.pack(anchor="w", padx=20, pady=(16, 2))
@@ -105,7 +105,7 @@ class ModernUI:
             ("Режим защиты", "Режим защиты", self.defense_page),
         ):
             MotionButton(quick, text=label, width=165, fg_color=SOFT, text_color=TEXT,
-                         hover_color=("#E0D7F4", "#35304B"),
+                         hover_color=("#CFE7E2", "#2C4852"),
                          command=lambda name=page, cb=callback: self.navigate(name, cb)).pack(side="left", padx=(0, 10))
 
     def result_card(self, parent, title):
@@ -138,7 +138,7 @@ class ModernUI:
     def about_page(self):
         self.clear_page()
         self.heading("О CoreSense", "Экспертная система для предварительной диагностики компьютера")
-        box = ctk.CTkTextbox(self.content, fg_color=SURFACE, corner_radius=18, font=("Segoe UI", 14), wrap="word")
+        box = ctk.CTkTextbox(self.content, fg_color=SURFACE, corner_radius=22, font=("Segoe UI", 14), wrap="word")
         box.pack(fill="both", expand=True, padx=32, pady=(6, 25))
         self.animate_text(box,
             "CORESENSE\nЧувствовать систему\n\n"
