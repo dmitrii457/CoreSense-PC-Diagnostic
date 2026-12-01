@@ -36,19 +36,21 @@ class FeatureUI:
         self.clear_page()
         self._active_page = "assistant"
         self.heading("ИИ-помощник", "Уточните симптомы и пройдите проверки. Ответы и прогресс сохраняются автоматически.")
-        examples = SurfaceFrame(self.content, fg_color="transparent")
-        examples.pack(fill="x", padx=32, pady=(0, 6))
+        composer = SurfaceFrame(self.content, fg_color=SURFACE)
+        composer.pack(fill="x", padx=32, pady=(0, 10))
+        examples = SurfaceFrame(composer, fg_color="transparent")
+        examples.pack(fill="x", padx=16, pady=(12, 4))
         for label, prompt in [("Нет питания", "Компьютер не включается"), ("Нет изображения", "Нет изображения на мониторе"),
                               ("Нет интернета", "Нет интернета"), ("Перегрев", "Компьютер перегревается")]:
             MotionButton(examples, text=label, width=135, height=28, fg_color=SOFT,
                           text_color=TEXT, hover_color=("#E4D9F1", "#362D43"),
                           command=lambda text=prompt: self._set_prompt(text)).pack(side="left", padx=(0, 7))
-        self.ai_input = ctk.CTkTextbox(self.content, height=70, fg_color=SURFACE, text_color=TEXT,
+        self.ai_input = ctk.CTkTextbox(composer, height=70, fg_color=SOFT, text_color=TEXT,
                                        border_width=1, border_color=("#DCD6E7", "#34323B"),
-                                       corner_radius=16, font=("Segoe UI", 14), wrap="word")
-        self.ai_input.pack(fill="x", padx=32, pady=6)
+                                       corner_radius=22, font=("Segoe UI", 14), wrap="word")
+        self.ai_input.pack(fill="x", padx=16, pady=6)
         self.scenario_examples = ctk.CTkOptionMenu(
-            examples, width=140, values=["Синий экран", "Ошибка диска", "Не работает USB",
+            examples, width=140, corner_radius=1000, values=["Синий экран", "Ошибка диска", "Не работает USB",
                                          "Не работает камера", "Не работает Bluetooth"],
             command=self._set_prompt,
         )
@@ -57,16 +59,16 @@ class FeatureUI:
         if self.current_session:
             self.ai_input.insert("1.0", self.current_session.question)
         self.ai_input.bind("<Control-Return>", lambda event: self.run_ai())
-        bar = SurfaceFrame(self.content, fg_color="transparent")
-        bar.pack(fill="x", padx=32, pady=6)
+        bar = SurfaceFrame(composer, fg_color="transparent")
+        bar.pack(fill="x", padx=16, pady=(4, 0))
         self.ai_button = MotionButton(bar, text="Новая диагностика →", height=38, width=185,
                                        fg_color=PRIMARY, command=self.run_ai,
                                        state="disabled" if self._busy else "normal")
         self.ai_button.pack(side="left")
         self.ai_status = ctk.CTkLabel(bar, text="Анализирую…" if self._busy else "Ctrl + Enter для нового запроса", text_color=MUTED)
         self.ai_status.pack(side="left", padx=12)
-        self.ai_progress = ctk.CTkProgressBar(self.content, height=3, progress_color=PRIMARY, mode="determinate")
-        self.ai_progress.pack(fill="x", padx=32, pady=(4, 8))
+        self.ai_progress = ctk.CTkProgressBar(composer, height=4, progress_color=PRIMARY, mode="determinate")
+        self.ai_progress.pack(fill="x", padx=19, pady=(8, 12))
         self.ai_progress.set(0)
         if self._busy and self.preferences["animations"]:
             self.ai_progress.configure(mode="indeterminate")
@@ -90,7 +92,7 @@ class FeatureUI:
         self.ai_result = ctk.CTkTextbox(result_card, fg_color=SURFACE, text_color=TEXT,
                                         font=("Segoe UI", 13), wrap="word", corner_radius=18)
         self.ai_result.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.dialog_panel = ctk.CTkScrollableFrame(body, fg_color=SURFACE, corner_radius=18)
+        self.dialog_panel = ctk.CTkScrollableFrame(body, fg_color=SURFACE, corner_radius=26)
         self.dialog_panel.grid(row=0, column=1, sticky="nsew")
         self._render_session()
 
@@ -289,11 +291,11 @@ class FeatureUI:
         self.heading("История диагностик", "Локальные записи сохраняют ответы, объяснения и прогресс проверок.")
         search = SurfaceFrame(self.content, fg_color="transparent")
         search.pack(fill="x", padx=32, pady=(0, 12))
-        self.history_query = ctk.CTkEntry(search, placeholder_text="Поиск по описанию проблемы", width=450)
-        self.history_query.pack(side="left")
-        self.history_query.bind("<Return>", lambda event: self._refresh_history())
+        self.history_query = ctk.CTkEntry(search, placeholder_text="Поиск по описанию проблемы", height=38, corner_radius=1000)
+        self.history_query.pack(side="left", fill="x", expand=True)
+        self.history_query.bind("<Return>", lambda event=None: self._refresh_history())
         MotionButton(search, text="Найти", width=100, command=self._refresh_history).pack(side="left", padx=8)
-        self.history_list = ctk.CTkScrollableFrame(self.content, fg_color=SURFACE, corner_radius=18)
+        self.history_list = ctk.CTkScrollableFrame(self.content, fg_color=SURFACE, corner_radius=26)
         self.history_list.pack(fill="both", expand=True, padx=32, pady=(0, 24))
         self._refresh_history()
 
@@ -304,14 +306,16 @@ class FeatureUI:
         if not records:
             ctk.CTkLabel(self.history_list, text="Диагностик пока нет или по запросу ничего не найдено.", text_color=MUTED).pack(pady=30)
         for session_id, updated, question in records:
-            row = SurfaceFrame(self.history_list, fg_color=SOFT, corner_radius=16)
+            row = SurfaceFrame(self.history_list, fg_color=SOFT)
             row.pack(fill="x", padx=8, pady=6)
             stamp = datetime.fromisoformat(updated).astimezone().strftime("%d.%m.%Y %H:%M")
-            ctk.CTkLabel(row, text=stamp, text_color=MUTED, font=("Segoe UI", 11)).pack(anchor="w", padx=16, pady=(10, 2))
-            ctk.CTkLabel(row, text=question[:160], text_color=TEXT, wraplength=650,
-                         justify="left", font=("Segoe UI", 14)).pack(anchor="w", padx=16)
-            MotionButton(row, text="Открыть и продолжить", width=190,
-                          command=lambda sid=session_id: self.open_history_session(sid)).pack(anchor="w", padx=16, pady=10)
+            MotionButton(row, text="Продолжить →", width=120,
+                         command=lambda sid=session_id: self.open_history_session(sid)).pack(side="right", padx=16, pady=12)
+            details = SurfaceFrame(row, fg_color="transparent")
+            details.pack(side="left", fill="both", expand=True, padx=16, pady=10)
+            ctk.CTkLabel(details, text=stamp, text_color=MUTED, font=("Segoe UI", 11)).pack(anchor="w")
+            ctk.CTkLabel(details, text=question[:160], text_color=TEXT, wraplength=440,
+                         justify="left", font=("Segoe UI", 14)).pack(anchor="w")
 
     def open_history_session(self, session_id):
         if self._busy:
@@ -326,7 +330,7 @@ class FeatureUI:
         self.clear_page()
         self._active_page = "settings"
         self.heading("Настройки", "Оформление и анимации сохраняются между запусками.")
-        card = SurfaceFrame(self.content, fg_color=SURFACE, corner_radius=20)
+        card = SurfaceFrame(self.content, fg_color=SURFACE)
         card.pack(fill="x", padx=32, pady=8)
         ctk.CTkLabel(card, text="Тема приложения", text_color=TEXT, font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=24, pady=(22, 12))
         themes = {"Тёмная": "dark", "Светлая": "light", "Как в системе": "system"}
@@ -335,10 +339,12 @@ class FeatureUI:
                                                   command=lambda label: self.change_theme(themes[label]))
         self.theme_choice.set(next(label for label, key in themes.items() if key == self.preferences["theme"]))
         self.theme_choice.pack(anchor="w", padx=24, pady=(0, 22))
+        motion_card = self.result_card(self.content, "Движение")
+        motion_card.pack(fill="x", padx=32, pady=8)
         self.animation_value = ctk.BooleanVar(value=self.preferences["animations"])
-        ctk.CTkSwitch(card, text="Анимации интерфейса", variable=self.animation_value,
+        ctk.CTkSwitch(motion_card, text="Анимации интерфейса", variable=self.animation_value,
                       command=self.change_animations, text_color=TEXT, progress_color=PRIMARY).pack(anchor="w", padx=24, pady=(0, 12))
-        ctk.CTkLabel(card, text="При отключении ответ появляется сразу, а индикатор показывает только состояние работы.",
+        ctk.CTkLabel(motion_card, text="Управляет переходами, подсветкой и движением индикатора.",
                      text_color=MUTED, wraplength=650, justify="left").pack(anchor="w", padx=24, pady=(0, 22))
         ctk.CTkLabel(self.content, text="Хранилище на этом компьютере:\n" + str(self.store.directory),
                      text_color=MUTED, justify="left", wraplength=700).pack(anchor="w", padx=36, pady=20)

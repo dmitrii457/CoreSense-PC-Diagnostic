@@ -19,7 +19,7 @@ class MotionButton(ctk.CTkButton):
     def __init__(self, master, **kwargs):
         self._motion_ready = False
         kwargs.setdefault("height", 38)
-        kwargs.setdefault("corner_radius", 18)
+        kwargs.setdefault("corner_radius", 1000)
         kwargs.setdefault("font", ("Segoe UI", 13))
         kwargs.setdefault("hover_color", "#61379F")
         super().__init__(master, **kwargs)
@@ -82,7 +82,7 @@ class SurfaceFrame(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
         solid = kwargs.get("fg_color") != "transparent" and kwargs.get("corner_radius", 18) != 0
         if solid:
-            kwargs.setdefault("corner_radius", 22)
+            kwargs.setdefault("corner_radius", 28)
             kwargs.setdefault("border_width", 1)
             kwargs.setdefault("border_color", BORDER)
             kwargs.setdefault("fg_color", SURFACE)
