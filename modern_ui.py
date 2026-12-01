@@ -13,13 +13,13 @@ class ModernUI:
             widget.destroy()
         token = self._page_token
         animated = self.preferences["animations"]
-        self.content.place_configure(x=18 if animated else 0, y=7 if animated else 0)
+        self.content.place_configure(x=0, y=8 if animated else 0)
 
         def enter():
             if token != self._page_token:
                 return
             self.motion.animate(self.content, "page-slide",
-                lambda p: self.content.place_configure(x=round(18*(1-p)), y=round(7*(1-p))), 240)
+                lambda p: self.content.place_configure(y=round(8*(1-p))), 160)
             self._enhance_page(self.content)
 
         self.motion.defer(self.content, "page-enter", enter)
@@ -98,8 +98,6 @@ class ModernUI:
             MotionButton(card, text="Открыть раздел   →", fg_color="transparent", text_color=ACCENT,
                           hover_color=SOFT, anchor="w", height=30,
                           command=lambda n=name, cb=callback: self.navigate(n, cb)).pack(fill="x", padx=12, pady=(0, 12))
-            self.motion.animate(value, "counter", lambda p, target=value, total=number: target.configure(text=str(round(total*p))),
-                                500, delay=index*60)
         quick = SurfaceFrame(self.content, fg_color="transparent")
         quick.pack(fill="x", padx=32, pady=18)
         for label, page, callback in (
@@ -117,28 +115,25 @@ class ModernUI:
         )
         return panel
 
-    def animate_text(self, widget, text, duration=700):
+    def animate_text(self, widget, text, duration=180):
         widget.configure(state="normal")
         widget.delete("1.0", "end")
-        shown = min(45, len(text))
-        widget.insert("1.0", text[:shown])
+        widget.insert("1.0", text)
+        widget.tag_config("report_heading", foreground=color_value(widget, ACCENT), spacing1=10, spacing3=6)
+        for index, line in enumerate(text.splitlines(), 1):
+            if line.isupper() and len(line) < 80:
+                widget.tag_add("report_heading", f"{index}.0", f"{index}.end")
+        widget.yview_moveto(0)
         widget.configure(state="disabled")
+        if not widget.cget("border_width"):
+            return
 
-        def reveal(progress):
-            nonlocal shown
-            count = min(len(text), max(shown, round(len(text)*progress)))
-            widget.configure(state="normal")
-            widget.insert("end", text[shown:count])
-            widget.configure(state="disabled")
-            shown = count
+        def highlight(progress):
+            start = color_value(widget, ACCENT)
+            end = color_value(widget, BORDER)
+            widget.configure(border_color=mix_color(start, end, 0.55 + 0.45 * progress))
 
-        def decorate():
-            widget.tag_config("report_heading", foreground=color_value(widget, ACCENT), spacing1=10, spacing3=6)
-            for index, line in enumerate(text.splitlines(), 1):
-                if line.isupper() and len(line) < 80:
-                    widget.tag_add("report_heading", f"{index}.0", f"{index}.end")
-
-        self.motion.animate(widget, "report-text", reveal, duration, done=decorate)
+        self.motion.animate(widget, "focus-border", highlight, duration)
 
     def about_page(self):
         self.clear_page()

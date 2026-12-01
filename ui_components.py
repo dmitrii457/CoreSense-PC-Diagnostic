@@ -38,7 +38,7 @@ class MotionButton(ctk.CTkButton):
         if self._image_label is not None:
             self._image_label.configure(bg=color)
 
-    def _animate_background(self, target, duration=150):
+    def _animate_background(self, target, duration=120):
         target = color_value(self, target)
         start = self._visual_bg
         if self.engine:
@@ -54,12 +54,13 @@ class MotionButton(ctk.CTkButton):
     def _on_leave(self, event=None):
         self._mouse_inside = False
         if self._motion_ready:
-            self._animate_background(self._fg_color, 200)
+            self._animate_background(self._fg_color, 150)
 
     def _on_release(self, event=None):
         if self._mouse_inside and self._state != tk.DISABLED:
-            self._paint(mix_color(color_value(self, self._fg_color), "#FFFFFF", 0.16))
-            self._animate_background(self._hover_color or self._fg_color, 180)
+            if self._hover and self.engine and self.engine.enabled():
+                self._paint(mix_color(self._visual_bg, "#000000", 0.10))
+                self._animate_background(self._hover_color or self._fg_color, 120)
             if self._command is not None:
                 self._command()
 
@@ -119,21 +120,27 @@ class CoreOrbit(tk.Canvas):
         self.size = size
         self.started = time.perf_counter()
         self._draw()
-        self.winfo_toplevel().motion.periodic(self, "orbit", self._draw, 40)
+        self.winfo_toplevel().motion.periodic(self, "orbit", self._move_dots, 32)
 
     def _draw(self):
         self.delete("all")
         size = self.size
         center = size/2
         light = ctk.get_appearance_mode() == "Light"
-        angle = (time.perf_counter()-self.started)*0.32
-        if not self.winfo_toplevel().preferences["animations"]:
-            angle = 0.5
         for radius, color in [(76, "#D6CBF3" if light else "#32284B"), (58, "#C9B8F3" if light else "#493465"), (39, "#B59AEF" if light else "#68479C")]:
             self.create_oval(center-radius, center-radius, center+radius, center+radius, outline=color, width=1)
         self.create_rectangle(center-22, center-22, center+22, center+22, fill="#8057E6", outline="#CBB7FF", width=2)
         self.create_text(center, center, text="C", fill="#FFFFFF", font=("Segoe UI", 23, "bold"))
-        for index, radius in enumerate((58, 76)):
-            a = angle * (1 if index == 0 else -0.7) + index*2
+        self.dots = [self.create_oval(0, 0, 0, 0, fill=color, outline="")
+                     for color in ("#A58AFF", "#77D9BD")]
+        self._move_dots()
+
+    def _move_dots(self):
+        if not self.winfo_ismapped() and time.perf_counter() - self.started > 0.1:
+            return
+        center = self.size / 2
+        angle = (time.perf_counter() - self.started) * 0.24
+        for index, (dot, radius) in enumerate(zip(self.dots, (58, 76))):
+            a = angle * (1 if index == 0 else -0.7) + index*2 + 0.5
             x, y = center+math.cos(a)*radius, center+math.sin(a)*radius
-            self.create_oval(x-4, y-4, x+4, y+4, fill="#A58AFF" if index == 0 else "#77D9BD", outline="")
+            self.coords(dot, x-4, y-4, x+4, y+4)

@@ -123,7 +123,6 @@ class FeatureUI:
 
     def _analyze_session(self, session):
         self._answer_generation = getattr(self, "_answer_generation", 0) + 1
-        self.motion.cancel(self.ai_result, "report-text")
         self._busy = True
         self._persist_session(session)
         self.ai_button.configure(state="disabled")
@@ -182,9 +181,8 @@ class FeatureUI:
         session = self.current_session
         text = session.answer if session and session.answer else "Опишите проблему или выберите пример.\n\nЗдесь появятся прогнозы, объяснения правил и сведения о компонентах."
         if animate:
-            self.animate_text(self.ai_result, text, duration=min(1100, max(350, len(text)*0.5)))
+            self.animate_text(self.ai_result, text)
         else:
-            self.motion.cancel(self.ai_result, "report-text")
             self.ai_result.configure(state="normal")
             self.ai_result.delete("1.0", "end")
             self.ai_result.insert("1.0", text)
@@ -232,7 +230,7 @@ class FeatureUI:
         fraction = 1.0 if session.status == "resolved" else sum(step["outcome"] != "pending" for step in session.steps) / len(session.steps)
         previous = getattr(self, "_plan_progress", 0)
         progress.set(previous)
-        self.motion.animate(progress, "step-progress", lambda p: progress.set(previous+(fraction-previous)*p), 320)
+        self.motion.animate(progress, "step-progress", lambda p: progress.set(previous+(fraction-previous)*p), 220)
         self._plan_progress = fraction
         index = session.current_step()
         if session.status == "resolved":
