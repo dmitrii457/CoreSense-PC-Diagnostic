@@ -105,6 +105,13 @@ class FeatureTests(unittest.TestCase):
         self.assertIn("R5:", result)
         self.assertNotIn("ПРОГНОЗЫ МОДЕЛЕЙ", result)
 
+    def test_assistant_explains_which_answer_supports_the_rule(self):
+        result = self.assistant.ask("Компьютер не включается",
+                                    {"no_power_indicator": True}, use_models=False)
+        self.assertIn("УЧТЁННЫЕ УТОЧНЕНИЯ", result)
+        self.assertIn("ВОЗМОЖНЫЕ ПРИЧИНЫ", result)
+        self.assertIn("правило R1", result)
+
     def test_unknown_symptom_has_no_arbitrary_plan(self):
         self.assertIsNone(self.assistant.plan_category("Привет"))
 

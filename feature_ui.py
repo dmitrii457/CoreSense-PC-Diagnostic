@@ -140,6 +140,8 @@ class FeatureUI:
         self.ai_button.configure(state="disabled")
         self.ai_input.configure(state="disabled")
         self.ai_status.configure(text="Проверяю факты и правила…")
+        self.motion.cancel(self.ai_progress, "analysis-complete")
+        self.ai_progress.set(0)
         self._render_dialog()
         token = self._page_token
         if self.preferences["animations"]:
@@ -174,7 +176,10 @@ class FeatureUI:
                 return
             self.ai_progress.stop()
             self.ai_progress.configure(mode="determinate")
-            self.ai_progress.set(1 if not error else 0)
+            self.ai_progress.set(0)
+            if not error:
+                progress_bar = self.ai_progress
+                self.motion.animate(progress_bar, "analysis-complete", progress_bar.set, 180)
             self.ai_button.configure(state="normal")
             self.ai_input.configure(state="normal")
             self.ai_status.configure(text="Ошибка: " + error if error else self._history_status(saved))

@@ -8,6 +8,7 @@ from modules.semantic_network import SemanticNetwork
 
 from modules.production import ProductionSystem
 from modules.scenarios import SCENARIOS
+from modules.diagnostic_session import FACT_LABELS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -154,7 +155,16 @@ class AIAssistant:
         result += "\n".join("• " + KEYWORDS[name][0] for name, value in zip(FEATURES, features) if value)
         if scenarios:
             result += "\n" + "\n".join("• " + label for label in scenarios)
-            result += "\nМодели оценивают только симптомы исходных шести категорий."
+            if use_models:
+                result += "\nМодели оценивают только симптомы исходных шести категорий."
+        typed_facts = self.collect_facts(question)
+        clarified = {key: value for key, value in (confirmed_facts or {}).items()
+                     if key not in typed_facts or typed_facts[key] != value}
+        if clarified:
+            labels = {True: "да", False: "нет", None: "неизвестно"}
+            result += "\n\nУЧТЁННЫЕ УТОЧНЕНИЯ\n"
+            result += "\n".join(f"• {FACT_LABELS.get(key, key)} — {labels[value]}"
+                                for key, value in clarified.items()) + "\n"
         models = [("Random Forest", self.classifier), ("Нейросеть", self.neural_network)] if use_models else []
         if models:
             result += "\n\nПРОГНОЗЫ МОДЕЛЕЙ\n"
@@ -168,6 +178,20 @@ class AIAssistant:
             result += f"{title}: {DIAGNOSES[prediction]}\n"
         if len(predictions) == 2 and predictions[0] != predictions[1]:
             result += "Модели расходятся. Нужны дополнительные симптомы.\n"
+
+        hypotheses = {}
+        for step in history:
+            category = step["conclusion"].removeprefix("possible_")
+            if category in DIAGNOSES:
+                hypotheses.setdefault(category, []).append(f"правило {step['rule']}")
+        for prediction in dict.fromkeys(predictions):
+            votes = predictions.count(prediction)
+            source = "обе модели" if votes == 2 else "одна модель"
+            hypotheses.setdefault(prediction, []).append(source)
+        if hypotheses:
+            summary = "\n".join(f"• {DIAGNOSES[category]} — {', '.join(sources)}"
+                                for category, sources in hypotheses.items())
+            result = result.replace("АНАЛИЗ CORESENSE\n\n", "АНАЛИЗ CORESENSE\n\nВОЗМОЖНЫЕ ПРИЧИНЫ\n" + summary + "\n\n", 1)
 
         if history:
             result += "\nОБЪЯСНЕНИЕ ПО ПРАВИЛАМ\n"
