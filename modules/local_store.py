@@ -7,6 +7,10 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+DEFAULT_SETTINGS = {"theme": "dark", "animations": True, "examples": True,
+                    "keyboard_submit": True, "save_history": True, "model_predictions": True,
+                    "assistant_font": 14, "restore_session": True}
+
 
 def data_directory():
     root = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
@@ -22,13 +26,16 @@ class LocalStore:
             db.execute("CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, updated TEXT NOT NULL, question TEXT NOT NULL, payload TEXT NOT NULL)")
 
     def settings(self):
-        defaults = {"theme": "dark", "animations": True}
+        defaults = DEFAULT_SETTINGS.copy()
         try:
             value = json.loads((self.directory / "settings.json").read_text(encoding="utf-8"))
             if value.get("theme") in {"dark", "light", "system"}:
                 defaults["theme"] = value["theme"]
-            if isinstance(value.get("animations"), bool):
-                defaults["animations"] = value["animations"]
+            for key, default in DEFAULT_SETTINGS.items():
+                if isinstance(default, bool) and isinstance(value.get(key), bool):
+                    defaults[key] = value[key]
+            if value.get("assistant_font") in (13, 14, 16, 18):
+                defaults["assistant_font"] = int(value["assistant_font"])
         except (OSError, ValueError, AttributeError):
             pass
         return defaults

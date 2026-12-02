@@ -93,10 +93,17 @@ class FeatureTests(unittest.TestCase):
             self.assertEqual(len(reopened.list_sessions()), 1)
             self.assertEqual(len(reopened.list_sessions("100%")), 1)
             self.assertEqual(len(reopened.list_sessions("100_")), 0)
-            self.assertEqual(reopened.settings(), {"theme": "light", "animations": False})
+            self.assertEqual(reopened.settings()["theme"], "light")
+            self.assertFalse(reopened.settings()["animations"])
+            self.assertTrue(reopened.settings()["model_predictions"])
             restored = DiagnosticSession.from_dict(reopened.load_session(session.id))
             self.assertEqual(restored.current_step(), 1)
             self.assertEqual(restored.answer, session.answer)
+
+    def test_assistant_rules_without_model_predictions(self):
+        result = self.assistant.ask("Компьютер   не включается,\nиндикатор питания не горит", use_models=False)
+        self.assertIn("R5:", result)
+        self.assertNotIn("ПРОГНОЗЫ МОДЕЛЕЙ", result)
 
     def test_unknown_symptom_has_no_arbitrary_plan(self):
         self.assertIsNone(self.assistant.plan_category("Привет"))

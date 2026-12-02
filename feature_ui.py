@@ -8,7 +8,7 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 from ui_components import MotionButton, SurfaceFrame
 from ui_motion import color_value, mix_color
-from modules.local_store import LocalStore
+from modules.local_store import DEFAULT_SETTINGS, LocalStore
 from modules.diagnostic_session import DiagnosticSession, FACT_LABELS
 from modules.ai_assistant import DIAGNOSES
 from modules.frames import FrameSystem
@@ -28,7 +28,7 @@ class FeatureUI:
         ctk.set_appearance_mode(self.preferences["theme"])
         self._busy = False
         self.current_session = None
-        records = self.store.list_sessions()
+        records = self.store.list_sessions() if self.preferences["restore_session"] else []
         if records:
             self.current_session = DiagnosticSession.from_dict(self.store.load_session(records[0][0]))
 
@@ -40,6 +40,8 @@ class FeatureUI:
         composer.pack(fill="x", padx=32, pady=(0, 10))
         examples = SurfaceFrame(composer, fg_color="transparent")
         examples.pack(fill="x", padx=16, pady=(12, 4))
+        if not self.preferences["examples"]:
+            examples.pack_forget()
         for label, prompt in [("Нет питания", "Компьютер не включается"), ("Нет изображения", "Нет изображения на мониторе"),
                               ("Нет интернета", "Нет интернета"), ("Перегрев", "Компьютер перегревается")]:
             MotionButton(examples, text=label, width=135, height=28, fg_color=SOFT,
@@ -47,7 +49,7 @@ class FeatureUI:
                           command=lambda text=prompt: self._set_prompt(text)).pack(side="left", padx=(0, 7))
         self.ai_input = ctk.CTkTextbox(composer, height=70, fg_color=SOFT, text_color=TEXT,
                                        border_width=1, border_color=("#DCD6E7", "#34323B"),
-                                       corner_radius=22, font=("Segoe UI", 14), wrap="word")
+                                       corner_radius=22, font=("Segoe UI", self.preferences["assistant_font"]), wrap="word")
         self.ai_input.pack(fill="x", padx=16, pady=6)
         self.scenario_examples = ctk.CTkOptionMenu(
             examples, width=140, corner_radius=1000, values=["Синий экран", "Ошибка диска", "Не работает USB",
@@ -58,14 +60,18 @@ class FeatureUI:
         self.scenario_examples.pack(side="left")
         if self.current_session:
             self.ai_input.insert("1.0", self.current_session.question)
-        self.ai_input.bind("<Control-Return>", lambda event: self.run_ai())
+        if self._busy:
+            self.ai_input.configure(state="disabled")
+        if self.preferences["keyboard_submit"]:
+            self.ai_input.bind("<Control-Return>", self._submit_shortcut)
         bar = SurfaceFrame(composer, fg_color="transparent")
         bar.pack(fill="x", padx=16, pady=(4, 0))
         self.ai_button = MotionButton(bar, text="Новая диагностика →", height=38, width=185,
                                        fg_color=PRIMARY, command=self.run_ai,
                                        state="disabled" if self._busy else "normal")
         self.ai_button.pack(side="left")
-        self.ai_status = ctk.CTkLabel(bar, text="Анализирую…" if self._busy else "Ctrl + Enter для нового запроса", text_color=MUTED)
+        hint = "Ctrl + Enter для нового запроса" if self.preferences["keyboard_submit"] else "Введите симптомы"
+        self.ai_status = ctk.CTkLabel(bar, text="Анализирую…" if self._busy else hint, text_color=MUTED)
         self.ai_status.pack(side="left", padx=12)
         self.ai_progress = ctk.CTkProgressBar(composer, height=4, progress_color=PRIMARY, mode="determinate")
         self.ai_progress.pack(fill="x", padx=19, pady=(8, 12))
@@ -90,11 +96,15 @@ class FeatureUI:
         result_card = self.result_card(body, "Результат диагностики")
         result_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
         self.ai_result = ctk.CTkTextbox(result_card, fg_color=SURFACE, text_color=TEXT,
-                                        font=("Segoe UI", 13), wrap="word", corner_radius=18)
+                                        font=("Segoe UI", self.preferences["assistant_font"]), wrap="word", corner_radius=18)
         self.ai_result.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         self.dialog_panel = ctk.CTkScrollableFrame(body, fg_color=SURFACE, corner_radius=26)
         self.dialog_panel.grid(row=0, column=1, sticky="nsew")
         self._render_session()
+
+    def _submit_shortcut(self, event=None):
+        self.run_ai()
+        return "break"
 
     def _set_prompt(self, text):
         if self._busy:
@@ -137,10 +147,11 @@ class FeatureUI:
             self.ai_progress.start()
         output = queue.Queue()
         facts = session.facts.copy()
+        use_models = self.preferences["model_predictions"]
 
         def worker():
             try:
-                output.put((self.ai_assistant.ask(session.question, facts),
+                output.put((self.ai_assistant.ask(session.question, facts, use_models=use_models),
                             self.ai_assistant.plan_category(session.question, facts), None))
             except Exception as error:
                 output.put((None, None, str(error)))
@@ -156,7 +167,7 @@ class FeatureUI:
             if not error:
                 session.answer = answer
                 session.set_plan(category)
-                self._persist_session(session)
+                saved = self._persist_session(session)
             self._busy = False
             # Finish the record even after navigation, but never touch destroyed widgets.
             if getattr(self, "_active_page", None) != "assistant" or not self.current_session or self.current_session.id != session.id:
@@ -166,16 +177,25 @@ class FeatureUI:
             self.ai_progress.set(1 if not error else 0)
             self.ai_button.configure(state="normal")
             self.ai_input.configure(state="normal")
-            self.ai_status.configure(text="Ошибка: " + error if error else "Сохранено в историю")
+            self.ai_status.configure(text="Ошибка: " + error if error else self._history_status(saved))
             self._render_session(animate=token == self._page_token and self.preferences["animations"])
 
         self.after(60, poll)
 
     def _persist_session(self, session):
+        if not self.preferences["save_history"]:
+            return False
         try:
             self.store.save_session(session)
         except (OSError, sqlite3.Error) as error:
             messagebox.showerror("История CoreSense", f"Не удалось сохранить диагностику: {error}", parent=self)
+            return False
+        return True
+
+    def _history_status(self, saved):
+        if saved:
+            return "Сохранено в историю"
+        return "История отключена" if not self.preferences["save_history"] else "Не удалось сохранить"
 
     def _render_session(self, animate=False):
         self._answer_generation = getattr(self, "_answer_generation", 0) + 1
@@ -262,9 +282,9 @@ class FeatureUI:
         if self._busy or not self.current_session:
             return
         self.current_session.record_step(value)
-        self._persist_session(self.current_session)
+        saved = self._persist_session(self.current_session)
         self._render_dialog()
-        self.ai_status.configure(text="Результат проверки сохранён")
+        self.ai_status.configure(text=self._history_status(saved))
 
     def export_current_pdf(self):
         if self._busy:
@@ -329,8 +349,10 @@ class FeatureUI:
     def settings_page(self):
         self.clear_page()
         self._active_page = "settings"
-        self.heading("Настройки", "Оформление и анимации сохраняются между запусками.")
-        card = SurfaceFrame(self.content, fg_color=SURFACE)
+        self.heading("Настройки", "Оформление, поведение помощника и история.")
+        settings = ctk.CTkScrollableFrame(self.content, fg_color="transparent")
+        settings.pack(fill="both", expand=True, padx=20, pady=(0, 16))
+        card = SurfaceFrame(settings, fg_color=SURFACE)
         card.pack(fill="x", padx=32, pady=8)
         ctk.CTkLabel(card, text="Тема приложения", text_color=TEXT, font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=24, pady=(22, 12))
         themes = {"Тёмная": "dark", "Светлая": "light", "Как в системе": "system"}
@@ -339,15 +361,44 @@ class FeatureUI:
                                                   command=lambda label: self.change_theme(themes[label]))
         self.theme_choice.set(next(label for label, key in themes.items() if key == self.preferences["theme"]))
         self.theme_choice.pack(anchor="w", padx=24, pady=(0, 22))
-        motion_card = self.result_card(self.content, "Движение")
+        motion_card = self.result_card(settings, "Движение")
         motion_card.pack(fill="x", padx=32, pady=8)
         self.animation_value = ctk.BooleanVar(value=self.preferences["animations"])
         ctk.CTkSwitch(motion_card, text="Анимации интерфейса", variable=self.animation_value,
                       command=self.change_animations, text_color=TEXT, progress_color=PRIMARY).pack(anchor="w", padx=24, pady=(0, 12))
         ctk.CTkLabel(motion_card, text="Управляет переходами, подсветкой и движением индикатора.",
                      text_color=MUTED, wraplength=650, justify="left").pack(anchor="w", padx=24, pady=(0, 22))
-        ctk.CTkLabel(self.content, text="Хранилище на этом компьютере:\n" + str(self.store.directory),
+        assistant = self.result_card(settings, "ИИ-помощник")
+        assistant.pack(fill="x", padx=32, pady=8)
+        ctk.CTkLabel(assistant, text="Размер текста запроса и ответа", text_color=MUTED).pack(anchor="w", padx=24)
+        sizes = ctk.CTkSegmentedButton(assistant, values=["13", "14", "16", "18"],
+                                      command=lambda value: self._save_preference("assistant_font", int(value)))
+        sizes.set(str(self.preferences["assistant_font"]))
+        sizes.pack(anchor="w", padx=24, pady=(2, 10))
+        self._preference_switch(assistant, "examples", "Показывать примеры запросов")
+        self._preference_switch(assistant, "keyboard_submit", "Запускать анализ по Ctrl + Enter")
+        self._preference_switch(assistant, "model_predictions", "Использовать прогнозы моделей")
+        history = self.result_card(settings, "История")
+        history.pack(fill="x", padx=32, pady=8)
+        self._preference_switch(history, "save_history", "Записывать диагностики и их обновления")
+        self._preference_switch(history, "restore_session", "Открывать последнюю диагностику после запуска")
+        MotionButton(settings, text="Сбросить настройки", command=self._reset_preferences).pack(anchor="w", padx=32, pady=8)
+        ctk.CTkLabel(settings, text="Хранилище на этом компьютере:\n" + str(self.store.directory),
                      text_color=MUTED, justify="left", wraplength=700).pack(anchor="w", padx=36, pady=20)
+
+    def _save_preference(self, key, value):
+        self.preferences[key] = value
+        self.store.save_settings(self.preferences)
+
+    def _preference_switch(self, parent, key, label):
+        value = ctk.BooleanVar(master=self, value=self.preferences[key])
+        ctk.CTkSwitch(parent, text=label, variable=value, progress_color=PRIMARY,
+                      command=lambda: self._save_preference(key, bool(value.get()))).pack(anchor="w", padx=24, pady=(2, 12))
+
+    def _reset_preferences(self):
+        self.preferences = DEFAULT_SETTINGS.copy()
+        self.change_theme(self.preferences["theme"])
+        self.settings_page()
 
     def change_theme(self, value):
         self.preferences["theme"] = value

@@ -95,7 +95,7 @@ class AIAssistant:
         return [int(feature in facts) for feature in FEATURES]
 
     def extract_facts(self, text):
-        text = text.lower().replace("ё", "е")
+        text = " ".join(text.lower().replace("ё", "е").split())
         found = {}
         for feature, keywords in KEYWORDS.items():
             for keyword in keywords:
@@ -111,10 +111,10 @@ class AIAssistant:
             "computer_slow", "high_cpu_usage", "internet_not_working",
             "no_sound", "overheating", "random_restart"]))
         facts = {mapping[name]: True for name in self.extract_facts(question)}
-        normalized = question.lower().replace("ё", "е")
+        normalized = " ".join(question.lower().replace("ё", "е").split())
         for key, scenario in SCENARIOS.items():
             if any(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", normalized)
-                   for phrase in scenario.phrases):
+                   for phrase in (item.replace("ё", "е") for item in scenario.phrases)):
                 facts[key] = True
         for phrase, name, value in [
             ("индикатор не горит", "no_power_indicator", True),
@@ -131,7 +131,7 @@ class AIAssistant:
                 facts[name] = value
         return facts
 
-    def ask(self, question, confirmed_facts=None):
+    def ask(self, question, confirmed_facts=None, *, use_models=True):
         if not question.strip():
             return "Введите описание проблемы."
         facts = self.collect_facts(question)
@@ -155,9 +155,11 @@ class AIAssistant:
         if scenarios:
             result += "\n" + "\n".join("• " + label for label in scenarios)
             result += "\nМодели оценивают только симптомы исходных шести категорий."
-        result += "\n\nПРОГНОЗЫ МОДЕЛЕЙ\n"
+        models = [("Random Forest", self.classifier), ("Нейросеть", self.neural_network)] if use_models else []
+        if models:
+            result += "\n\nПРОГНОЗЫ МОДЕЛЕЙ\n"
         predictions = []
-        for title, model in [("Random Forest", self.classifier), ("Нейросеть", self.neural_network)]:
+        for title, model in models:
             if model is None:
                 result += f"{title}: модель отсутствует. Выполните обучение.\n"
                 continue
@@ -185,7 +187,7 @@ class AIAssistant:
             if diagnosis in RECOMMENDATIONS:
                 result += "• " + RECOMMENDATIONS[diagnosis] + "\n"
         if not history:
-            result += "Правила пока не подтвердили причину. Уточните состояние индикатора питания и монитора.\n"
+            result += "Правила пока не подтвердили причину. Ответьте на доступные уточнения или добавьте симптомы.\n"
         component_map = {"power_problem": "Блок питания", "video_problem": "Видеокарта",
                          "performance_problem": "Жёсткий диск", "cooling_problem": "Процессор"}
         components = sorted({component_map[d] for d in diagnoses if d in component_map})
